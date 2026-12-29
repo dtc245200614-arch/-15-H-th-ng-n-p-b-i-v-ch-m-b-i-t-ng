@@ -47,8 +47,6 @@ using (var scope = app.Services.CreateScope())
 
     db.SaveChanges();
 }
-
-app.Run();
 app.MapPost("/assignments/{id:int}/submissions",
     async (int id, Submission input, AppDbContext db) =>
 {
@@ -74,4 +72,31 @@ app.MapPost("/assignments/{id:int}/submissions",
     await db.SaveChangesAsync();
 
     return Results.Ok(submission);
+});// Xem chi tiet bai nop
+app.MapGet("/submissions/{id:int}",
+    async (int id, AppDbContext db) =>
+{
+    var submission = await db.Submissions.FindAsync(id);
+
+    if (submission is null)
+        return Results.NotFound("Khong tim thay bai nop");
+
+    return Results.Ok(submission);
 });
+
+// Tra cuu bai nop theo sinh vien
+app.MapGet("/students/{studentId:int}/submissions",
+    async (int studentId, AppDbContext db) =>
+{
+    if (!await db.Students.AnyAsync(s => s.Id == studentId))
+        return Results.NotFound("Sinh vien khong ton tai");
+
+    var submissions = await db.Submissions
+        .Where(s => s.StudentId == studentId)
+        .OrderByDescending(s => s.SubmittedAt)
+        .ToListAsync();
+
+    return Results.Ok(submissions);
+});
+
+app.Run();
