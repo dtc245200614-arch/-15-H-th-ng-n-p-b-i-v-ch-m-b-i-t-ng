@@ -19,8 +19,7 @@ public class Submission
     public int AssignmentId { get; set; }
     public int StudentId { get; set; }
     public string Content { get; set; } = "";
-    public DateTime SubmittedAt { get; set; }
-        = DateTime.UtcNow;
+    public DateTime SubmittedAt { get; set; } = DateTime.UtcNow;
     public string Status { get; set; } = "Submitted";
     public double? Score { get; set; }
     public string? Comment { get; set; }
